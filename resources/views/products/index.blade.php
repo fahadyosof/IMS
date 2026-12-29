@@ -11,9 +11,7 @@
 <body class="bg-gray-100">
 
     <div class="max-w-6xl mx-auto mt-10">
-
-        <div class="flex justify-between items-center mb-6">
-            <form action="{{ route('products.index') }}" method="GET"
+  <form action="{{ route('products.index') }}" method="GET"
                 class="flex gap-2 mb-6">
 
                 <input
@@ -34,6 +32,8 @@
                 </a>
 
             </form>
+        <div class="flex justify-between items-center mb-6">
+           
             <h1 class="text-3xl font-bold">Products Management</h1>
 
             <a href="{{ route('products.create') }}"
