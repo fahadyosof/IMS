@@ -1,10 +1,9 @@
-
 @php
     $editing = isset($product);
 @endphp
 
 @if ($errors->any())
-    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">
+    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         <ul class="list-disc pl-5">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -14,41 +13,33 @@
 @endif
 
 <div>
-    <label class="block text-sm font-medium mb-2">Product Name</label>
-    <input type="text" name="name"
-           value="{{ old('name', $product->name ?? '') }}"
-           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm"
-           required>
+    <label for="name" class="mb-2 block text-sm font-semibold">Product Name</label>
+    <input type="text" id="name" name="name" value="{{ old('name', $product->name ?? '') }}"
+           class="ims-input @error('name') !border-red-500 @enderror" required>
 </div>
 
 <div>
-    <label class="block text-sm font-medium mb-2">SKU</label>
-    <input type="text" name="sku"
-           value="{{ old('sku', $product->sku ?? '') }}"
-           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm"
-           required>
+    <label for="sku" class="mb-2 block text-sm font-semibold">SKU</label>
+    <input type="text" id="sku" name="sku" value="{{ old('sku', $product->sku ?? '') }}"
+           class="ims-input @error('sku') !border-red-500 @enderror" required>
 </div>
 
 <div>
-    <label class="block text-sm font-medium mb-2">Description</label>
-    <textarea name="description" rows="3"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm">{{ old('description', $product->description ?? '') }}</textarea>
+    <label for="description" class="mb-2 block text-sm font-semibold">Description</label>
+    <textarea id="description" name="description" rows="3"
+              class="ims-input @error('description') !border-red-500 @enderror">{{ old('description', $product->description ?? '') }}</textarea>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     <div>
-        <label class="block text-sm font-medium mb-2">Price</label>
-        <input type="number" name="price" step="0.01" min="0"
-               value="{{ old('price', $product->price ?? '') }}"
-               class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm"
-               required>
+        <label for="price" class="mb-2 block text-sm font-semibold">Price</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" value="{{ old('price', $product->price ?? '') }}"
+               class="ims-input @error('price') !border-red-500 @enderror" required>
     </div>
 
     <div>
-        <label class="block text-sm font-medium mb-2">Quantity</label>
-        <input type="number" name="quantity" min="0"
-               value="{{ old('quantity', $product->quantity ?? 0) }}"
-               class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm"
-               required>
+        <label for="quantity" class="mb-2 block text-sm font-semibold">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="0" value="{{ old('quantity', $product->quantity ?? 0) }}"
+               class="ims-input @error('quantity') !border-red-500 @enderror" required>
     </div>
 </div>
