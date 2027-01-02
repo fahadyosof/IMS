@@ -1,5 +1,3 @@
-
-
 @extends('layouts.app')
 
 @section('title', 'Add Product | IMS')
@@ -7,32 +5,22 @@
 
 @section('content')
 
-<div class="max-w-3xl mx-auto">
+<div class="mx-auto max-w-3xl">
 
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-slate-900">Add Product</h1>
-        <p class="text-sm text-slate-500 mt-1">Register a new inventory product.</p>
+        <h1 class="text-2xl font-extrabold text-slate-900">Add Product</h1>
+        <p class="mt-1 text-sm text-slate-500">Register a new inventory product.</p>
     </div>
 
-    <form action="{{ route('products.store') }}" method="POST"
-          class="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-
+    <form action="{{ route('products.store') }}" method="POST" class="ims-card space-y-5">
         @csrf
 
         @include('products.form')
 
-        <div class="flex justify-end gap-3">
-            <a href="{{ route('products.index') }}"
-               class="px-5 py-3 rounded-xl border border-slate-200 text-sm">
-                Cancel
-            </a>
-
-            <button type="submit"
-                    class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl text-sm font-semibold">
-                Save Product
-            </button>
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+            <a href="{{ route('products.index') }}" class="ims-btn ims-btn-secondary">Cancel</a>
+            <button type="submit" class="ims-btn ims-btn-primary">Save Product</button>
         </div>
-
     </form>
 
 </div>

@@ -9,7 +9,7 @@
 <div class="space-y-6">
 
     {{-- Date Filter --}}
-    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <!-- <div class="bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-lg font-semibold text-gray-800">
                 Filter Reports
@@ -18,7 +18,7 @@
                class="text-sm text-teal-600 hover:text-teal-700">
                 Reset Filter
             </a>
-        </div>
+        </div> 
 
         <form method="GET" action="{{ route('reports.index') }}"
               class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -48,7 +48,7 @@
                 </button>
             </div>
 
-        </form>
+        </form> -->
 
         @if($errors->any())
             <p class="text-red-600 text-sm mt-3">

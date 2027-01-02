@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Categories | IMS')
@@ -6,201 +5,126 @@
 
 @section('content')
 
-    @if (session('success'))
-        <div class="bg-green-50 border border-green-200 text-green-700 p-4 rounded-xl mb-6">
-            {{ session('success') }}
-        </div>
-    @endif
+    @include('partials.flash')
 
     @if ($errors->any())
-        <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-6">
+        <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
             @endforeach
         </div>
     @endif
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Categories</h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Organize and manage product categories.
-            </p>
+            <h1 class="text-2xl font-extrabold text-slate-900">Categories</h1>
+            <p class="mt-1 text-sm text-slate-500">Organize and manage product categories.</p>
+        </div>
+
+        <div class="ims-card flex items-center gap-4 !px-5 !py-3">
+            <p class="text-sm text-slate-500">Total Categories</p>
+            <p class="text-2xl font-extrabold text-teal-700">{{ $totalCategories }}</p>
         </div>
     </div>
 
-    <!-- Statistics -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-8">
-        <p class="text-sm text-slate-500">Total Categories</p>
-        <h2 class="text-2xl font-bold mt-2">{{ $totalCategories }}</h2>
-    </div>
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
 
-    <!-- Add / Edit Category -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
+        <!-- Add / Edit Category -->
+        <div class="ims-card xl:sticky xl:top-28 {{ $editingCategory ? '!border-amber-400 ring-4 ring-amber-100' : '' }}">
+            <h3 class="mb-5 font-bold text-slate-900">{{ $editingCategory ? 'Edit Category' : 'Add New Category' }}</h3>
 
-        <h3 class="font-bold text-slate-900 mb-5">
-            {{ $editingCategory ? 'Edit Category' : 'Add New Category' }}
-        </h3>
-
-        <form
-            action="{{ $editingCategory
-                ? route('categories.update', $editingCategory->id)
-                : route('categories.store') }}"
-            method="POST"
-            class="space-y-4">
-
-            @csrf
-
-            @if ($editingCategory)
-                @method('PUT')
-            @endif
-
-            <div>
-                <label class="block text-sm font-medium mb-2">Category Name</label>
-
-                <input
-                    type="text"
-                    name="name"
-                    value="{{ old('name', $editingCategory->name ?? '') }}"
-                    placeholder="Enter category name"
-                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-teal-500 outline-none"
-                    required>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium mb-2">Description</label>
-
-                <textarea
-                    name="description"
-                    rows="3"
-                    placeholder="Enter category description"
-                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-teal-500 outline-none">{{ old('description', $editingCategory->description ?? '') }}</textarea>
-            </div>
-
-            <div class="flex gap-3 justify-end">
+            <form action="{{ $editingCategory ? route('categories.update', $editingCategory->id) : route('categories.store') }}"
+                  method="POST" class="space-y-4">
+                @csrf
 
                 @if ($editingCategory)
-                    <a href="{{ route('categories.index') }}"
-                       class="border border-slate-200 px-5 py-3 rounded-xl text-sm">
-                        Cancel
-                    </a>
+                    @method('PUT')
                 @endif
 
-                <button type="submit"
-                        class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl text-sm font-semibold">
-                    {{ $editingCategory ? 'Update Category' : 'Save Category' }}
-                </button>
+                <div>
+                    <label for="name" class="mb-2 block text-sm font-semibold">Category Name</label>
+                    <input type="text" id="name" name="name" value="{{ old('name', $editingCategory->name ?? '') }}"
+                           placeholder="Enter category name" class="ims-input @error('name') !border-red-500 @enderror" required>
+                </div>
 
-            </div>
+                <div>
+                    <label for="description" class="mb-2 block text-sm font-semibold">Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Enter category description"
+                              class="ims-input @error('description') !border-red-500 @enderror">{{ old('description', $editingCategory->description ?? '') }}</textarea>
+                </div>
 
-        </form>
-    </div>
-
-    <!-- Search -->
-    <form action="{{ route('categories.index') }}" method="GET"
-          class="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
-
-        <div class="flex flex-col sm:flex-row gap-4">
-
-            <input
-                type="text"
-                name="search"
-                value="{{ request('search') }}"
-                placeholder="Search categories..."
-                class="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-500">
-
-            <button type="submit"
-                    class="bg-slate-900 text-white px-6 py-3 rounded-xl text-sm">
-                Search
-            </button>
-
-            <a href="{{ route('categories.index') }}"
-               class="border border-slate-200 px-6 py-3 rounded-xl text-sm text-center">
-                Reset
-            </a>
-
-        </div>
-    </form>
-
-    <!-- Categories Table -->
-    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-
-        <div class="p-6 border-b border-slate-100">
-            <h3 class="font-bold text-slate-900">Category List</h3>
+                <div class="flex justify-end gap-3">
+                    @if ($editingCategory)
+                        <a href="{{ route('categories.index') }}" class="ims-btn ims-btn-secondary">Cancel</a>
+                    @endif
+                    <button type="submit" class="ims-btn ims-btn-primary">
+                        {{ $editingCategory ? 'Update Category' : 'Save Category' }}
+                    </button>
+                </div>
+            </form>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left">
+        <div class="min-w-0 space-y-6 xl:col-span-2">
 
-                <thead class="bg-slate-50">
-                    <tr class="text-xs uppercase text-slate-400">
-                        <th class="px-6 py-4">Name</th>
-                        <th class="px-6 py-4">Description</th>
-                        <th class="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                </thead>
+            <!-- Search -->
+            <form action="{{ route('categories.index') }}" method="GET" class="ims-card flex flex-col gap-3 sm:flex-row">
+                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search categories"
+                       placeholder="Search categories..." class="ims-input sm:flex-1">
+                <button type="submit" class="ims-btn ims-btn-primary">Search</button>
+                <a href="{{ route('categories.index') }}" class="ims-btn ims-btn-secondary">Reset</a>
+            </form>
 
-                <tbody>
+            <!-- Categories Table -->
+            <div class="ims-card overflow-hidden !p-0">
+                <div class="border-b border-slate-100 p-5">
+                    <h3 class="font-bold text-slate-900">Category List</h3>
+                </div>
 
-                    @forelse ($categories as $category)
-
-                        <tr class="border-t border-slate-100 hover:bg-slate-50">
-
-                            <td class="px-6 py-4 font-medium text-slate-800">
-                                {{ $category->name }}
-                            </td>
-
-                            <td class="px-6 py-4 text-sm text-slate-500">
-                                {{ $category->description ?: 'No description' }}
-                            </td>
-
-                            <td class="px-6 py-4 text-right whitespace-nowrap">
-
-                                <a href="{{ route('categories.index', ['edit' => $category->id]) }}"
-                                   class="text-teal-600 hover:text-teal-800 text-sm font-medium mr-3">
-                                    Edit
-                                </a>
-
-                                <form action="{{ route('categories.destroy', $category->id) }}"
-                                      method="POST"
-                                      class="inline"
-                                      onsubmit="return confirm('Delete this category?')">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit"
-                                            class="text-red-600 hover:text-red-800 text-sm font-medium">
-                                        Delete
-                                    </button>
-
-                                </form>
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
+                <table class="ims-table block md:table">
+                    <thead class="hidden bg-slate-50 md:table-header-group">
                         <tr>
-                            <td colspan="3" class="px-6 py-12 text-center text-sm text-slate-400">
-                                No categories available.
-                            </td>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th class="text-right">Actions</th>
                         </tr>
+                    </thead>
 
-                    @endforelse
+                    <tbody class="block md:table-row-group">
+                        @forelse ($categories as $category)
+                            <tr class="block border-b border-slate-100 py-2 md:table-row md:py-0">
+                                <td class="block break-words !py-2 font-semibold text-slate-900 md:table-cell md:!py-4">{{ $category->name }}</td>
+                                <td class="block break-words !py-2 text-slate-500 md:table-cell md:!py-4">{{ $category->description ?: 'No description' }}</td>
+                                <td class="block whitespace-nowrap text-right md:table-cell">
+                                    <a href="{{ route('categories.index', ['edit' => $category->id]) }}"
+                                       class="ims-btn !px-3 !py-2 text-teal-700 hover:bg-teal-50">Edit</a>
 
-                </tbody>
+                                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline"
+                                          data-confirm="Delete this category?"
+                                          onsubmit="return confirm('Delete this category?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="ims-btn !px-3 !py-2 text-red-600 hover:bg-red-50">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr class="block md:table-row">
+                                <td colspan="3" class="block !py-12 text-center md:table-cell">
+                                    <p class="font-semibold text-slate-700">No categories available.</p>
+                                    <p class="mt-1 text-slate-500">
+                                        {{ request('search') ? 'Try another search, or select Reset.' : 'Add your first category using the form.' }}
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
 
-            </table>
+                <p class="p-5 text-xs text-slate-500">Showing {{ $categories->count() }} categories</p>
+            </div>
         </div>
-
-        <div class="p-5 border-t border-slate-100">
-            <p class="text-xs text-slate-400">
-                Showing {{ $categories->count() }} categories
-            </p>
-        </div>
-
     </div>
+
+    @include('partials.confirm-delete')
 
 @endsection
